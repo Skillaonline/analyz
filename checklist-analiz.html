@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Чек‑лист модуля «Анализ»</title>
+  <style>
+    :root{
+      --purple:#6B35C9;
+      --purple2:#8B5CF6;
+      --green:#22C55E;
+      --card:#11121a;
+      --text:#f6f7fb;
+      --muted:#b8b9c7;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 10% 0%, rgba(139,92,246,.25), transparent 60%),
+                  radial-gradient(1000px 700px at 90% 10%, rgba(34,197,94,.18), transparent 55%),
+                  linear-gradient(180deg, #070812 0%, #0b0b10 55%, #070812 100%);
+      color:var(--text);
+      min-height:100vh;
+    }
+    .wrap{max-width:980px;margin:0 auto;padding:22px 16px 48px}
+    .topbar{
+      display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      margin-bottom:14px;
+    }
+    .brand{display:flex;gap:12px;align-items:center;}
+    .pill{
+      display:inline-flex;align-items:center;gap:10px;
+      padding:10px 14px;border-radius:999px;
+      background: linear-gradient(90deg, rgba(34,197,94,.18), rgba(139,92,246,.22));
+      border:1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(8px);
+    }
+    .logo{
+      width:34px;height:34px;border-radius:10px;
+      background: linear-gradient(135deg, var(--green), var(--purple2));
+      box-shadow:0 10px 25px rgba(139,92,246,.25);
+      position:relative;
+      flex:0 0 auto;
+    }
+    .logo:after{
+      content:"✓";
+      position:absolute;inset:0;
+      display:grid;place-items:center;
+      font-weight:900;color:#07110a;
+    }
+    h1{font-size:22px;margin:0;line-height:1.2}
+    .sub{color:var(--muted);margin:4px 0 0;font-size:14px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    button{
+      appearance:none;border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color:var(--text);padding:10px 12px;border-radius:12px;
+      cursor:pointer;transition:.15s transform,.15s background,.15s border;
+      font-weight:600;font-size:14px;
+    }
+    button:hover{transform: translateY(-1px); background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.22);}
+    button.primary{
+      background: linear-gradient(90deg, rgba(34,197,94,.85), rgba(139,92,246,.85));
+      border-color: rgba(255,255,255,.22);
+      color:#07110a;
+    }
+    .grid{
+      display:grid;gap:14px;
+      grid-template-columns: 1fr;
+      margin-top:12px;
+    }
+    @media (min-width: 860px){
+      .grid{grid-template-columns: 1.1fr .9fr;}
+    }
+    .card{
+      background: rgba(17,18,26,.92);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:18px;
+      box-shadow:0 16px 50px rgba(0,0,0,.35);
+      padding:16px;
+    }
+    .headerCard{
+      background: linear-gradient(135deg, rgba(139,92,246,.22), rgba(34,197,94,.16));
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .intro{font-size:15px;line-height:1.45;margin:0 0 10px;color:#eef0ff;}
+    .meta{
+      display:grid;gap:10px;
+      grid-template-columns: 1fr 1fr;
+      margin-top:10px;
+    }
+    .field{display:flex;flex-direction:column;gap:6px;}
+    label{font-size:12px;color:var(--muted)}
+    input, textarea{
+      width:100%;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.22);
+      color:var(--text);
+      padding:10px 12px;
+      outline:none;
+    }
+    input:focus, textarea:focus{border-color: rgba(139,92,246,.55);}
+    .progressRow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+    .progress{
+      flex:1;height:12px;border-radius:999px;overflow:hidden;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .bar{
+      height:100%;width:0%;
+      background: linear-gradient(90deg, var(--green), var(--purple2));
+      transition: width .25s ease;
+    }
+    .pct{font-variant-numeric: tabular-nums; color: var(--muted); font-size:13px; white-space:nowrap}
+    .item{
+      display:flex;gap:12px;align-items:flex-start;
+      padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+      margin-top:10px;
+    }
+    .item.checked{
+      border-color: rgba(34,197,94,.35);
+      background: rgba(34,197,94,.06);
+    }
+    .cb{
+      margin-top:2px;
+      width:22px;height:22px;border-radius:7px;
+      border:2px solid rgba(255,255,255,.35);
+      display:grid;place-items:center;flex:0 0 auto;
+      cursor:pointer;user-select:none;
+      transition:.15s border,.15s background,.15s transform;
+    }
+    .cb:hover{transform: translateY(-1px); border-color: rgba(139,92,246,.6);}
+    .cb input{display:none}
+    .cb .mark{
+      opacity:0;transform:scale(.7);
+      transition:.15s opacity,.15s transform;
+      color:#07110a;font-weight:900;
+    }
+    .cb.on{
+      background: linear-gradient(135deg, var(--green), var(--purple2));
+      border-color: rgba(255,255,255,.25);
+    }
+    .cb.on .mark{opacity:1;transform:scale(1)}
+    .itTitle{font-weight:800;margin:0 0 4px;font-size:15px}
+    .itText{margin:0;color:var(--muted);font-size:13px;line-height:1.35}
+    .asideTitle{font-weight:800;margin:0 0 10px}
+    .hint{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+    .callout{
+      margin-top:12px;padding:12px;border-radius:16px;
+      border:1px dashed rgba(255,255,255,.18);
+      background: rgba(255,255,255,.03);
+    }
+    .small{font-size:12px;color:var(--muted);margin:8px 0 0}
+    .footer{margin-top:14px;color:var(--muted);font-size:12px;line-height:1.35}
+    @media print{
+      body{background:#fff;color:#111}
+      .card{box-shadow:none;border:1px solid #ddd;background:#fff}
+      button,.actions{display:none !important}
+      input,textarea{border:1px solid #ddd;background:#fff;color:#111}
+      .pct,.sub,.hint,.itText,.footer,label{color:#333}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="pill">
+          <div>
+            <h1>Чек‑лист по итогам модуля «Анализ»</h1>
+            <div class="sub">Отмечай пункты — прогресс сохраняется на этом устройстве.</div>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="btnCopy">Скопировать итог</button>
+        <button id="btnPrint">Печать / PDF</button>
+        <button id="btnReset">Сбросить</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card headerCard">
+        <p class="intro"><strong>Ты прошёл этап анализа.</strong> Проверь себя по этому чек‑листу, чтобы убедиться, что все важные действия выполнены.</p>
+
+        <div class="meta">
+          <div class="field">
+            <label for="store">Магазин / сектор (необязательно)</label>
+            <input id="store" placeholder="Например: 101234 / сектор А" />
+          </div>
+          <div class="field">
+            <label for="date">Дата</label>
+            <input id="date" type="date" />
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label for="notes">Короткие заметки (необязательно)</label>
+            <textarea id="notes" rows="3" placeholder="Что обнаружил? Какие источники/паттерны самые показательные?"></textarea>
+          </div>
+        </div>
+
+        <div class="progressRow" aria-label="Прогресс выполнения чек-листа">
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="bar" id="bar"></div>
+          </div>
+          <div class="pct" id="pct">0%</div>
+        </div>
+
+        <div id="items"></div>
+
+        <div class="footer">
+          Подсказка: если где‑то сомневаешься — вернись к данным (факты/наблюдения) и уточни формулировку проблемы перед переходом к гипотезам.
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2 class="asideTitle">Как пользоваться</h2>
+        <p class="hint">
+          1) Отмечай пункты по мере выполнения.<br/>
+          2) «Скопировать итог» — готовый текст для отчёта/чата.<br/>
+          3) «Печать / PDF» — сохранить как PDF или распечатать.<br/>
+        </p>
+
+        <div class="callout">
+          <p class="hint" style="margin:0"><strong>Важно:</strong> чек‑лист помогает убедиться, что ты прошёл ключевые шаги анализа: данные → приоритеты → причина → проверка причины.</p>
+          <div class="small" id="status"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const KEY = "dnk_analiz_checklist_v1";
+
+  const checklist = [
+    { id: "src",  title: "Определил источники информации для анализа",
+      text: "Отзывы на геосервисах, внутренние отчёты, книга жалоб и предложений, ОС от сотрудников, наблюдение в ТТ." },
+    { id: "prio", title: "Провёл анализ и приоритизировал проблемы",
+      text: "Оценки из всех источников, основные проблемные зоны, временные паттерны." },
+    { id: "5why", title: "Применил метод «5 почему»",
+      text: "Конкретизировал проблему, использовал данные анализа и задал вопрос «почему» не менее 5 раз." },
+    { id: "root", title: "Проверил корневую причину",
+      text: "Сделал проверку по 5 признакам истинной корневой причины из урока." }
+  ];
+
+  const $items = document.getElementById("items");
+  const $bar = document.getElementById("bar");
+  const $pct = document.getElementById("pct");
+  const $status = document.getElementById("status");
+  const $store = document.getElementById("store");
+  const $date = document.getElementById("date");
+  const $notes = document.getElementById("notes");
+  const $progress = document.querySelector(".progress");
+
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+  function save(state){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+  function render(){
+    const state = load();
+    $items.innerHTML = "";
+    checklist.forEach((it, idx) => {
+      const checked = !!state[it.id];
+      const row = document.createElement("div");
+      row.className = "item" + (checked ? " checked" : "");
+      row.innerHTML = `
+        <label class="cb ${checked ? "on":""}" aria-label="Отметить пункт ${idx+1}">
+          <input type="checkbox" ${checked ? "checked":""} />
+          <span class="mark">✓</span>
+        </label>
+        <div>
+          <p class="itTitle">${idx+1}. ${it.title}</p>
+          <p class="itText">${it.text}</p>
+        </div>
+      `;
+      row.querySelector(".cb").addEventListener("click", (e) => { e.preventDefault(); toggle(it.id); });
+      $items.appendChild(row);
+    });
+
+    $store.value = state.__store || "";
+    $date.value = state.__date || new Date().toISOString().slice(0,10);
+    $notes.value = state.__notes || "";
+
+    updateProgress();
+  }
+
+  function toggle(id){
+    const state = load();
+    state[id] = !state[id];
+    save(state);
+    render();
+  }
+
+  function updateProgress(){
+    const state = load();
+    const done = checklist.filter(it => !!state[it.id]).length;
+    const total = checklist.length;
+    const pct = Math.round((done/total)*100);
+
+    $bar.style.width = pct + "%";
+    $pct.textContent = pct + "%";
+    $progress.setAttribute("aria-valuenow", String(pct));
+
+    const store = (state.__store || "").trim();
+    const date = (state.__date || "").trim();
+    const stamp = [store && `Магазин/сектор: ${store}`, date && `Дата: ${date}`].filter(Boolean).join(" • ");
+    $status.textContent = `Отмечено: ${done}/${total}` + (stamp ? ` • ${stamp}` : "");
+  }
+
+  function bindMeta(){
+    function onChange(){
+      const state = load();
+      state.__store = $store.value;
+      state.__date = $date.value;
+      state.__notes = $notes.value;
+      save(state);
+      updateProgress();
+    }
+    $store.addEventListener("input", onChange);
+    $date.addEventListener("change", onChange);
+    $notes.addEventListener("input", onChange);
+  }
+
+  function buildSummaryText(){
+    const state = load();
+    const store = (state.__store || "").trim();
+    const date  = (state.__date || "").trim();
+    const notes = (state.__notes || "").trim();
+
+    const doneItems = checklist.filter(it => !!state[it.id]);
+    const todoItems = checklist.filter(it => !state[it.id]);
+
+    const lines = [];
+    lines.push("Чек‑лист модуля «Анализ» — итог");
+    if(store) lines.push(`Магазин/сектор: ${store}`);
+    if(date)  lines.push(`Дата: ${date}`);
+    lines.push("");
+    lines.push("✅ Выполнено:");
+    if(doneItems.length) doneItems.forEach(it => lines.push(`- ${it.title}`));
+    else lines.push("- Пока нет отмеченных пунктов");
+    lines.push("");
+    lines.push("⏳ Осталось:");
+    if(todoItems.length) todoItems.forEach(it => lines.push(`- ${it.title}`));
+    else lines.push("- Всё готово");
+    if(notes){
+      lines.push("");
+      lines.push("📝 Заметки:");
+      lines.push(notes);
+    }
+    return lines.join("\n");
+  }
+
+  async function copySummary(){
+    const text = buildSummaryText();
+    try{
+      await navigator.clipboard.writeText(text);
+      alert("Итог скопирован в буфер обмена.");
+    }catch(e){
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      alert("Итог скопирован (через резервный режим).");
+    }
+  }
+
+  function resetAll(){
+    if(!confirm("Сбросить все отметки и поля?")) return;
+    localStorage.removeItem(KEY);
+    render();
+  }
+
+  document.getElementById("btnCopy").addEventListener("click", copySummary);
+  document.getElementById("btnPrint").addEventListener("click", () => window.print());
+  document.getElementById("btnReset").addEventListener("click", resetAll);
+
+  (function init(){
+    const state = load();
+    if(!state.__date){
+      state.__date = new Date().toISOString().slice(0,10);
+      save(state);
+    }
+    bindMeta();
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
